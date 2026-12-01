@@ -1,0 +1,22 @@
+{
+  "rgb_bins": 32,
+  "hue_bins": 12,
+  "lbp_P": 8,
+  "lbp_R": 1.0,
+  "lbp_grid": 4,
+  "glcm_levels": 64,
+  "glcm_distances": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "glcm_angles": [
+    0,
+    90
+  ],
+  "hog_cell": 16,
+  "hog_block": 2,
+  "hog_bins": 9,
+  "hog_pool": 2
+}

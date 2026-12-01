@@ -1,0 +1,12 @@
+{
+  "cpu": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+  "cores_physical": "8",
+  "cores_logical": "16",
+  "ram_gb": 15.6,
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "gpu_memory_gb": 6.0,
+  "os": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.16",
+  "numpy": "2.4.6",
+  "torch": "2.11.0+cu128"
+}

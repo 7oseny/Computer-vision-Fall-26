@@ -1,0 +1,5 @@
+stage,config,val_acc_1nn,kept
+start (best size),64px,0.09274193548387097,True
+add best filter,64px + mean filter,0.0846774193548387,False
+add best contrast,64px + contrast stretch,0.08333333333333333,False
+add best normalisation,64px + intensity norm.,0.08333333333333333,False

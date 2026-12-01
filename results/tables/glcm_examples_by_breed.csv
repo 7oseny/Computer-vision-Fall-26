@@ -1,0 +1,5 @@
+breed,contrast,homogeneity,energy,correlation,entropy
+Abyssinian,31.4671,0.4023,0.0663,0.9593,9.3256
+Persian,12.5587,0.517,0.1053,0.9122,7.5259
+beagle,24.6963,0.3987,0.0825,0.9579,9.1659
+pug,34.9635,0.4569,0.0724,0.9165,8.9529

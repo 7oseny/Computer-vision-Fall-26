@@ -1,0 +1,11 @@
+{
+  "config": {
+    "size": 64,
+    "filter": null,
+    "contrast": null,
+    "normalize": false
+  },
+  "label": "64px",
+  "val_acc_1nn": 0.09274193548387097,
+  "baseline_val_acc_1nn": 0.06586021505376344
+}

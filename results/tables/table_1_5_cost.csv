@@ -1,0 +1,26 @@
+group,item,extraction_ms_per_image,n_features,notes,memory_mb,peak_mb,selection_s,prediction_ms_per_image
+Method 1: handcrafted,preprocessing,0.14219933330120207,,single CPU process,,,,
+Method 1: handcrafted,colour,1.0667076666625992,132.0,single CPU process,,,,
+Method 1: handcrafted,lbp,0.5294163333504306,170.0,single CPU process,,,,
+Method 1: handcrafted,glcm,1.1921866666428589,40.0,single CPU process,,,,
+Method 1: handcrafted,hog,0.2715853333453803,324.0,single CPU process,,,,
+Method 1: handcrafted,hog_pooled,0.3484813333489001,36.0,single CPU process,,,,
+Method 1: handcrafted,total (preprocess + all families),3.8372917395756727,702.0,single CPU process; peak = extracting all TRAIN images,7.86236572265625,431.4296875,,
+Method 2: backbone,swin_tiny_patch4_window7_224.ms_in1k (GPU),3.186315661995152,768.0,"NVIDIA GeForce RTX 3060 Laptop GPU, batch 16; model 105 MB (27.5 M params); peak = GPU memory",8.6015625,365.00244140625,,
+Method 2: backbone,swin_tiny_patch4_window7_224.ms_in1k (CPU),38.30626875003418,768.0,"same network on the CPU, 8 threads, batch 16, 128 VAL images",,,,
+Method 3: BoVW,SIFT keypoints + descriptors,5.613159355015929,,319 keypoints per image on average; memory = all descriptors of all splits (uint8),285.7733154296875,,,
+Method 3: BoVW,k-means vocabulary (k=200),,,"fitted once on 537,754 TRAIN descriptors, 300 iterations",0.09765625,787.76171875,160.60487860000285,
+Method 3: BoVW,word assignment + histogram,0.3010370923892997,200.0,,2.239990234375,,,
+mRMR on ALL,k = 20,,20.0,"fitted on TRAIN (1670 columns), single process; memory = selected TRAIN columns",0.2239990234375,62.4609375,10.045389699997031,
+mRMR on ALL,k = 50,,50.0,"fitted on TRAIN (1670 columns), single process; memory = selected TRAIN columns",0.55999755859375,58.76953125,16.432984200000647,
+mRMR on ALL,k = 100,,100.0,"fitted on TRAIN (1670 columns), single process; memory = selected TRAIN columns",1.1199951171875,58.703125,27.558361399991558,
+K-NN on ALL,"K = 1, euclidean",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,347.22265625,,0.06315947124583109
+K-NN on ALL,"K = 3, euclidean",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,329.06640625,,0.07289321341141389
+K-NN on ALL,"K = 5, euclidean",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,321.60546875,,0.07286955573339432
+K-NN on ALL,"K = 9, euclidean",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,324.4609375,,0.07534671572562354
+K-NN on ALL,"K = 15, euclidean",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,327.37890625,,0.07341668029208144
+K-NN on ALL,"K = 1, cosine",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,315.8359375,,0.04994292722895775
+K-NN on ALL,"K = 3, cosine",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,329.9140625,,0.06441976015119562
+K-NN on ALL,"K = 5, cosine",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,331.49609375,,0.06333905696313251
+K-NN on ALL,"K = 9, cosine",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,327.44140625,,0.06410801308309524
+K-NN on ALL,"K = 15, cosine",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,316.86328125,,0.06508547287974628

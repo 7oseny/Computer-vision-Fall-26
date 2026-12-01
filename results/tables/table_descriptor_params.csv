@@ -1,0 +1,32 @@
+family,parameter,value,is_default,n_features,val_acc_1nn
+colour,rgb_bins,8,False,66,0.06854838709677419
+colour,rgb_bins,16,True,90,0.06586021505376344
+colour,rgb_bins,32,False,138,0.06989247311827956
+colour,hue_bins,12,False,84,0.06720430107526881
+colour,hue_bins,18,True,90,0.06586021505376344
+colour,hue_bins,36,False,108,0.06317204301075269
+lbp,lbp_P/lbp_R,"(8, 1.0)",True,170,0.06989247311827956
+lbp,lbp_P/lbp_R,"(16, 2.0)",False,306,0.03763440860215054
+lbp,lbp_P/lbp_R,"(24, 3.0)",False,442,0.03494623655913978
+lbp,lbp_grid,1,False,10,0.04032258064516129
+lbp,lbp_grid,2,False,50,0.043010752688172046
+lbp,lbp_grid,4,True,170,0.06989247311827956
+glcm,glcm_levels,16,False,60,0.04838709677419355
+glcm,glcm_levels,32,True,60,0.04973118279569892
+glcm,glcm_levels,64,False,60,0.056451612903225805
+glcm,glcm_distances,"(1,)",False,20,0.04973118279569892
+glcm,glcm_distances,"(1, 2, 4)",True,60,0.04973118279569892
+glcm,glcm_distances,"(1, 2, 4, 8)",False,80,0.05510752688172043
+glcm,glcm_angles,"(0,)",False,15,0.04838709677419355
+glcm,glcm_angles,"(0, 90)",False,30,0.051075268817204304
+glcm,glcm_angles,"(0, 45, 90, 135)",True,60,0.04973118279569892
+hog,hog_cell,8,False,1764,0.05510752688172043
+hog,hog_cell,16,True,324,0.05779569892473118
+hog,hog_block,1,False,144,0.03763440860215054
+hog,hog_block,2,True,324,0.05779569892473118
+hog,hog_block,3,False,324,0.05510752688172043
+hog,hog_bins,6,False,216,0.05510752688172043
+hog,hog_bins,9,True,324,0.05779569892473118
+hog,hog_bins,12,False,432,0.05510752688172043
+hog_pooled,hog_pool,2,False,36,0.05510752688172043
+hog_pooled,hog_pool,4,True,144,0.04838709677419355

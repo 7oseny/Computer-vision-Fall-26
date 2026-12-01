@@ -1,0 +1,29 @@
+{
+  "network": "swin_tiny_patch4_window7_224.ms_in1k",
+  "weights": "timm/swin_tiny_patch4_window7_224.ms_in1k (timm/swin_tiny_patch4_window7_224.ms_in1k)",
+  "params": 27519354,
+  "size_mb": 104.9780044555664,
+  "feature_dim": 768,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "input_size": [
+    3,
+    224,
+    224
+  ],
+  "gpu_ms_per_image": 3.186315661995152,
+  "gpu_peak_memory_mb": 365.00244140625,
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "batch_size": 16,
+  "cpu_ms_per_image": 38.30626875003418,
+  "cpu_threads": 8,
+  "cpu_gpu_max_abs_diff": 0.020294198766350746
+}

@@ -1,0 +1,38 @@
+{
+  "Colour": {
+    "K": 3,
+    "distance": "cosine"
+  },
+  "LBP": {
+    "K": 15,
+    "distance": "euclidean"
+  },
+  "GLCM": {
+    "K": 5,
+    "distance": "euclidean"
+  },
+  "HOG": {
+    "K": 15,
+    "distance": "cosine"
+  },
+  "Pooled HOG": {
+    "K": 9,
+    "distance": "euclidean"
+  },
+  "All handcrafted": {
+    "K": 15,
+    "distance": "cosine"
+  },
+  "Backbone (Swin-T)": {
+    "K": 3,
+    "distance": "cosine"
+  },
+  "BoVW (SIFT)": {
+    "K": 15,
+    "distance": "cosine"
+  },
+  "ALL": {
+    "K": 15,
+    "distance": "cosine"
+  }
+}

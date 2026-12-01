@@ -1,0 +1,13 @@
+{
+  "vocab_size": 200,
+  "sift_ms_per_image": 5.613159355015929,
+  "assign_ms_per_image": 0.3010370923892997,
+  "kmeans_seconds": 160.60487860000285,
+  "kmeans_peak_mb": 787.76171875,
+  "kmeans_iterations": 300,
+  "kmeans_sample_size": 537754,
+  "kmeans": "sklearn.cluster.KMeans (Lloyd, k-means++ init, n_init=1, seed 42, 1 thread)",
+  "descriptor_store_mb": 285.7733154296875,
+  "vocabulary_mb": 0.09765625,
+  "mean_keypoints_per_image": 318.55422506463464
+}

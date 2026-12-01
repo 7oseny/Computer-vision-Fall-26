@@ -1,0 +1,47 @@
+{
+  "preprocessing": {
+    "size": 64,
+    "filter": null,
+    "contrast": null,
+    "normalize": false
+  },
+  "params": {
+    "rgb_bins": 32,
+    "hue_bins": 12,
+    "lbp_P": 8,
+    "lbp_R": 1.0,
+    "lbp_grid": 4,
+    "glcm_levels": 64,
+    "glcm_distances": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "glcm_angles": [
+      0,
+      90
+    ],
+    "hog_cell": 16,
+    "hog_block": 2,
+    "hog_bins": 9,
+    "hog_pool": 2
+  },
+  "family_dims": {
+    "colour": 132,
+    "lbp": 170,
+    "glcm": 40,
+    "hog": 324,
+    "hog_pooled": 36
+  },
+  "ms_per_image_total": 3.8372917395756727,
+  "extraction_peak_mb_train": 431.4296875,
+  "ms_per_image_by_part": {
+    "preprocessing": 0.14219933330120207,
+    "colour": 1.0667076666625992,
+    "lbp": 0.5294163333504306,
+    "glcm": 1.1921866666428589,
+    "hog": 0.2715853333453803,
+    "hog_pooled": 0.3484813333489001
+  }
+}
