@@ -1,0 +1,2 @@
+model,chosen_trial,run,val_acc,test_acc,test_macro_f1,baseline_run,baseline_val_acc
+resnet50,16,search_t16,0.9368279569892473,0.9209593894794222,0.9188209657733729,resnet50_t1,0.935483870967742

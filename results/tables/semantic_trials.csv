@@ -1,0 +1,4 @@
+model,trial,run,lr,best_epoch,epochs_run,val_miou,train_seconds
+U-Net (ResNet-34 encoder),1,unet_t1,0.0001,18,20,0.8113195303979946,373.5
+U-Net (ResNet-34 encoder),2,unet_t2,0.0003,17,20,0.8125350805328185,373.3
+U-Net (ResNet-34 encoder),3,unet_t3,0.001,18,20,0.7943142063940569,373.9

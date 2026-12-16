@@ -1,4 +1,10 @@
 __pycache__/
 *.pyc
-.pytest_cache/
+.cache/
+cache/
+checkpoints/
+data/
+results/preds/*.npy
+results/preds/*.pt
+results/logs/*.out
 .ipynb_checkpoints/

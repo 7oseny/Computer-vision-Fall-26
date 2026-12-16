@@ -1,0 +1,13 @@
+model,trial,run,lr,best_val_acc,best_epoch,epochs_run,train_seconds
+resnet50,1,resnet50_t1,3e-05,0.9354838709677419,8,12,91.7
+resnet50,2,resnet50_t2,0.0001,0.9260752688172043,5,9,68.8
+resnet50,3,resnet50_t3,0.0003,0.9099462365591398,13,15,114.4
+resnet50,4,resnet50_t4,0.001,0.8844086021505376,13,15,114.3
+swin_tiny,1,swin_tiny_t1,3e-05,0.9314516129032258,7,11,120.3
+swin_tiny,2,swin_tiny_t2,0.0001,0.928763440860215,5,9,98.3
+swin_tiny,3,swin_tiny_t3,0.0003,0.8763440860215054,3,7,76.5
+swin_tiny,4,swin_tiny_t4,0.001,0.8561827956989247,12,15,164.0
+convnext_tiny,1,convnext_tiny_t1,3e-05,0.9233870967741935,14,15,141.7
+convnext_tiny,2,convnext_tiny_t2,0.0001,0.9260752688172043,5,9,80.9
+convnext_tiny,3,convnext_tiny_t3,0.0003,0.9193548387096774,3,7,62.9
+convnext_tiny,4,convnext_tiny_t4,0.001,0.907258064516129,11,15,134.6

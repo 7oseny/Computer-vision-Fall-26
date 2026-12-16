@@ -1,0 +1,5 @@
+model,images,mean_iou,median_iou,pooled_iou,images_iou_below_0_5
+U-Net (semantic),3662,0.9441202154759273,0.9671451828658556,0.9501161106486992,22.0
+Mask R-CNN (instance),3662,0.9307390938738516,0.9560195155955291,0.9374262220335107,30.0
+U-Net better on (images),2595,,,,
+Mask R-CNN better on (images),1064,,,,

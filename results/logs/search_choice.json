@@ -1,0 +1,17 @@
+{
+ "model": "resnet50",
+ "chosen": {
+  "trial": 16,
+  "run": "search_t16",
+  "lr": 2.0166206287193195e-05,
+  "weight_decay": 0.05307255566195789,
+  "label_smoothing": 0.08923125511480615,
+  "dropout": 0.19051061304824124,
+  "aug_strength": 0.6268901114348456,
+  "frozen_stages": 2,
+  "batch_size": 32,
+  "best_val_acc": 0.9368279569892473,
+  "best_epoch": 10,
+  "train_seconds": 87.7
+ }
+}

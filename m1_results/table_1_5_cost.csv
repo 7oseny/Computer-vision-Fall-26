@@ -1,0 +1,26 @@
+group,item,extraction_ms_per_image,n_features,notes,memory_mb,peak_mb,selection_s,prediction_ms_per_image
+Method 1: handcrafted,preprocessing,0.14924766670446843,,single CPU process,,,,
+Method 1: handcrafted,colour,1.0654063333155743,132.0,single CPU process,,,,
+Method 1: handcrafted,lbp,0.5548070000077132,170.0,single CPU process,,,,
+Method 1: handcrafted,glcm,1.2390156666515395,40.0,single CPU process,,,,
+Method 1: handcrafted,hog,0.2675949999926767,324.0,single CPU process,,,,
+Method 1: handcrafted,hog_pooled,0.35287066668388434,36.0,single CPU process,,,,
+Method 1: handcrafted,total (preprocess + all families),3.921595980345781,702.0,single CPU process; peak = extracting all TRAIN images,7.86236572265625,436.4453125,,
+Method 2: backbone,swin_tiny_patch4_window7_224.ms_in1k (GPU),3.184874173358832,768.0,"NVIDIA GeForce RTX 3060 Laptop GPU, batch 16; model 105 MB (27.5 M params); peak = GPU memory",8.6015625,365.00244140625,,
+Method 2: backbone,swin_tiny_patch4_window7_224.ms_in1k (CPU),38.99578046878105,768.0,"same network on the CPU, 8 threads, batch 16, 128 VAL images",,,,
+Method 3: BoVW,SIFT keypoints + descriptors,5.184459423049427,,319 keypoints per image on average; memory = all descriptors of all splits (uint8),285.7733154296875,,,
+Method 3: BoVW,k-means vocabulary (k=200),,,"fitted once on 537,754 TRAIN descriptors, 300 iterations",0.09765625,787.765625,164.0359962000075,
+Method 3: BoVW,word assignment + histogram,0.5654247554364543,200.0,,2.239990234375,,,
+mRMR on ALL,k = 20,,20.0,"fitted on TRAIN (1670 columns), single process; memory = selected TRAIN columns",0.2239990234375,41.06640625,10.177170399998433,
+mRMR on ALL,k = 50,,50.0,"fitted on TRAIN (1670 columns), single process; memory = selected TRAIN columns",0.55999755859375,40.00390625,16.64462459999777,
+mRMR on ALL,k = 100,,100.0,"fitted on TRAIN (1670 columns), single process; memory = selected TRAIN columns",1.1199951171875,39.99609375,27.68102970000473,
+K-NN on ALL,"K = 1, euclidean",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,347.078125,,0.06690149904296268
+K-NN on ALL,"K = 3, euclidean",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,330.7265625,,0.07393954756165709
+K-NN on ALL,"K = 5, euclidean",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,329.34765625,,0.07598201144920978
+K-NN on ALL,"K = 9, euclidean",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,330.28125,,0.0753875715463821
+K-NN on ALL,"K = 15, euclidean",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,329.9765625,,0.0746517579706003
+K-NN on ALL,"K = 1, cosine",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,329.0703125,,0.05059239574853746
+K-NN on ALL,"K = 3, cosine",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,321.3828125,,0.0640624148252898
+K-NN on ALL,"K = 5, cosine",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,328.8671875,,0.06350318887962055
+K-NN on ALL,"K = 9, cosine",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,326.7265625,,0.06901550831610927
+K-NN on ALL,"K = 15, cosine",,1670.0,"memory = standardised TRAIN set the classifier keeps; peak = all 3,669 TEST queries at once (distance matrix in float64)",18.70391845703125,325.390625,,0.06556159716464897
