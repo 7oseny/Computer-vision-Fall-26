@@ -47,7 +47,8 @@ python -m pytest -q tests  # unit tests (CPU, seconds)
 | 7 | `src/step7_figures.py` | all figures in `results/figures/` |
 
 Every run writes its settings, per-epoch curves, timings and memory to `results/logs/<run>.json`.
-`notebooks/demo.ipynb` reproduces Table 2.2 from the saved U-Net checkpoint in a few minutes.
+`notebooks/demo.ipynb` reproduces Table 2.2 in a few minutes, also from a fresh clone: the chosen U-Net checkpoint is in the repo
+(`checkpoints/unet_t2.pt`), and the notebook downloads the data and builds `cache/` if they are missing.
 
 ## Protocol
 

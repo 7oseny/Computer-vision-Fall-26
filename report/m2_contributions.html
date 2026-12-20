@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Milestone 2: individual contributions</title>
+<style>
+@page{size:A4 landscape;margin:10mm}
+body{font:11px/1.4 'Segoe UI',system-ui,sans-serif;color:#1d1d1b;margin:0}
+h1{font-size:20px;margin:0 0 2px} .sub{color:#52514e;margin:0 0 12px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #cfccc3;padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#1f2a37;color:#fff;font-weight:600} tr:nth-child(even) td{background:#f7f6f2}
+td.n{text-align:center;font-weight:600;width:22px} td.share{text-align:center;font-weight:700;font-size:13px;width:48px}
+td b{display:block} code{font:10.5px Consolas,monospace;background:#efede6;padding:0 3px;border-radius:3px}
+ul{margin:0;padding-left:15px} .shared{margin-top:12px;border-left:4px solid #e8a33d;background:#fff8e8;padding:8px 12px}
+.sign{margin-top:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;font-size:10.5px;color:#52514e}
+.sign div{border-top:1px solid #898781;padding-top:4px}
+</style></head><body>
+<h1>Milestone 2: Individual contributions</h1>
+<p class="sub">CSE480/482 Machine Vision, Fall 26 · Fine-tuned networks and segmentation on Oxford-IIIT Pet ·
+Repository: https://github.com/7oseny/Computer-vision-Fall-26 (branch <code>milestone-2</code>, tag <code>m2-final</code>)</p>
+<table>
+<tr><th>#</th><th>Name</th><th>Student ID</th><th>Part of Milestone 2</th><th>Code</th><th>Tables and figures</th><th>Report sections</th><th>Share</th></tr>
+<tr><td class="n">1</td><td>Ahmed Ayman</td><td>23P0300</td>
+<td><b>B. The three classifiers and their cost</b>Fine-tuning ResNet-50, Swin-Tiny and ConvNeXt-Tiny with one shared recipe; 12 trials (4 learning rates each); parameters, size, training and inference time.</td>
+<td><code>classify.py</code> (build_model, freezing, inference_ms), <code>step1_classifiers.py</code>, Table 2.1 in <code>step6_tables.py</code></td>
+<td>Table 2.1; Figure 1 (classifier block diagrams); Figure 5 (confusion matrices); Figure 6 (predictions)</td>
+<td>3.1, 4</td><td class="share">20%</td></tr>
+<tr><td class="n">2</td><td>Abdallah Mohamed Elhoseny Metwally</td><td>24P0155</td>
+<td><b>C. Hyperparameter search and accuracy vs cost</b>Random search of 7 hyperparameters, 20 trials on VAL, the chosen setting evaluated on TEST once; accuracy against cost for both milestones.</td>
+<td><code>step2_search.py</code>, Table 2.4 and accuracy-vs-cost in <code>step6_tables.py</code>, <code>notebooks/demo.ipynb</code></td>
+<td>Table 2.4; Figure 7 (VAL accuracy per hyperparameter); Figure 8 (search curves); Figure 11 (accuracy vs cost)</td>
+<td>3.2, 5 (search, cost)</td><td class="share">20%</td></tr>
+<tr><td class="n">3</td><td>Mohammed Sayem Ahmed</td><td>23P0368</td>
+<td><b>E. Instance segmentation and the comparison</b>Fine-tuning COCO-pretrained Mask R-CNN on targets built from the trimaps; box and mask AP; pet-IoU comparison with the U-Net on the same TEST photos.</td>
+<td><code>instance.py</code>, <code>step4_instance.py</code>, <code>step5_compare_iou.py</code>, Table 2.3 in <code>step6_tables.py</code></td>
+<td>Table 2.3; Table 5 (pet IoU); Figure 3 (Mask R-CNN block diagram); Figure 9, lower half (Mask R-CNN curves); Figure 10 (segmentation examples)</td>
+<td>3.4, 3.5, 5 (instance, comparison)</td><td class="share">20%</td></tr>
+<tr><td class="n">4</td><td>Rana Ali Othman Ali</td><td>17P8243</td>
+<td><b>A. Data and training core</b>Image and mask caches, GPU batches and augmentation, the training loop, the 14 empty-trimap check, unit tests and reproducibility.</td>
+<td><code>step0_cache.py</code>, <code>config.py</code>, <code>common.py</code>, batches, augment and train_classifier in <code>classify.py</code>, <code>tests/</code>, <code>run_all.py</code></td>
+<td>Figure 4 (classifier training curves); Figure A1 (augmentation examples); split and time-budget tables</td>
+<td>2, 7, Appendix</td><td class="share">20%</td></tr>
+<tr><td class="n">5</td><td>Amr Nour El Din Kamal El Shayal</td><td>20P4885</td>
+<td><b>D. Semantic segmentation</b>U-Net with a pretrained ResNet-34 encoder for pet, background and border; learning rate and epochs chosen on VAL; mean IoU, per-class IoU and pixel accuracy on VAL and TEST.</td>
+<td><code>segment.py</code>, <code>step3_semantic.py</code>, Table 2.2 in <code>step6_tables.py</code></td>
+<td>Table 2.2; Figure 2 (U-Net block diagram); Figure 9, upper half (U-Net curves)</td>
+<td>3.3, 5 (semantic)</td><td class="share">20%</td></tr>
+</table>
+<div class="shared"><b>Done together by all five:</b> Section 1 (summary) and Section 6 (discussion), the final test run and report build,
+the <code>m2-final</code> tag, and the oral-exam rehearsal (each member questioned on parts that are not their own).
+Every member can explain and change any part of the code.</div>
+<div class="sign"><div>Ahmed Ayman</div><div>Abdallah Mohamed Elhoseny Metwally</div><div>Mohammed Sayem Ahmed</div><div>Rana Ali Othman Ali</div><div>Amr Nour El Din Kamal El Shayal</div></div>
+</body></html>

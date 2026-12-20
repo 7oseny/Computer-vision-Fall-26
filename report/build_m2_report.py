@@ -237,6 +237,7 @@ def section_classifiers(d):
     off_new = cm_new.copy(); np.fill_diagonal(off_new, 0)
     n_better = int(sum(cm_new[i, j] < cm_old[i, j] for i, j in pairs))
     i, j = np.unravel_index(off_new.argmax(), off_new.shape)
+    errs = ", ".join(f"{r.model} {int(np.load(P / f'{r.run}_test_confusion.npy').sum() - np.trace(np.load(P / f'{r.run}_test_confusion.npy')))}" for r in step1.itertuples())
     return f"""
 <h2 class="page-break">4. Results: classification</h2>
 <h3>Table 2.1: classifiers on TEST with their cost</h3>
@@ -263,9 +264,10 @@ highest for ResNet-50 and Swin-Tiny; medium rates (1e-4, 3e-4) are good after on
 noisy and peaks lowest, because its large steps disturb the pretrained features. Every run reaches 98–100 % TRAIN accuracy while VAL
 stays near 85–94 %: the network can memorise 2,936 photos, and augmentation, label smoothing and early stopping (which ended
 {n_early} of the 12 runs before the 15-epoch budget) keep that over-fitting in check.</p>
-{figure(F + 'fig_confusion.png', '<b>Figure 5.</b> TEST confusion matrices (row-normalised) of the best fine-tuned network and of Milestone 1.')}
-<p><b>Interpretation.</b> Both matrices are dominated by the diagonal; the fine-tuned one has fewer errors overall
-({int(off_new.sum())} vs {int(off.sum())} off-diagonal TEST images). Milestone 1's four largest confusions, and their counts before → after
+{figure(F + 'fig_confusion.png', '<b>Figure 5.</b> TEST confusion matrices (row-normalised): the three fine-tuned networks (step 1), the tuned winner (step 2) and Milestone 1.')}
+<p><b>Interpretation.</b> All five matrices are dominated by the diagonal. Off-diagonal TEST images: {errs}, against
+{int(off.sum())} for Milestone 1 (the differences are just their TEST accuracies again: one image = 0.03 points).
+Below, the step-1 winner ({best.model}) is compared with Milestone 1 ({int(off_new.sum())} vs {int(off.sum())} errors). Milestone 1's four largest confusions, and their counts before → after
 fine-tuning: {pair_txt}. {n_better} of the 4 shrink, most strongly the spotted cats (Abyssinian / Bengal / Egyptian Mau), whose coat
 patterns fine-tuned features separate better. The largest remaining confusion is {names[i]} → {names[j]} ({cm_new[i, j]} images), which
 grew: these two terrier breeds are nearly identical in build and coat and are confused even by people, so the network trades errors
@@ -370,6 +372,9 @@ For one pet per photo the U-Net is the better choice; Mask R-CNN's strength, sep
 U-Net is sharper, and on cluttered photos where the U-Net may label background patches as pet while Mask R-CNN stays within its box.</p>"""
 
 
+HAND = ("Colour", "LBP", "GLCM", "HOG", "handcrafted")
+
+
 def section_cost(d):
     a = d["accuracy_vs_cost"]
     m1 = a[a.milestone == "M1"]
@@ -377,8 +382,9 @@ def section_cost(d):
     return f"""
 <h3>Accuracy vs cost, both milestones</h3>
 {figure(F + 'fig_accuracy_vs_cost.png', '<b>Figure 11.</b> VAL accuracy against inference time per image (left) and training time (right), every configuration of both milestones.')}
-<p><b>Interpretation.</b> Milestone 1's handcrafted features are cheap but weak (best VAL {pct(m1[~m1.config.str.contains('Backbone')].val_acc.max())});
-the frozen Swin features lift K-NN to {pct(m1.val_acc.max())} at about 3 ms per image. Fine-tuned networks reach up to
+<p><b>Interpretation.</b> Milestone 1's handcrafted features are cheap but weak (best VAL {pct(m1[m1.config.str.contains('|'.join(HAND))].val_acc.max())});
+the frozen Swin features lift K-NN to {pct(m1.val_acc.max())} at about 3 ms per image; adding the handcrafted and BoVW columns to them (ALL) costs about
+{m1[m1.config == 'K-NN on ALL'].inference_ms_per_image.iloc[0]:.0f} ms per image and lowers VAL to {pct(m1[m1.config == 'K-NN on ALL'].val_acc.iloc[0])}. Fine-tuned networks reach up to
 {pct(m2.val_acc.max())} VAL ({int((m2.val_acc > m1.val_acc.max()).sum())} of {len(m2)} Milestone 2 configurations beat Milestone 1's best;
 the rest are the largest learning rates) and predict in 1–1.6 ms per image, faster than Milestone 1, which also had to search all TRAIN
 features. The price is one to three minutes of GPU training per run. Within Milestone 2 more cost does not buy accuracy, so a deployment
@@ -408,7 +414,7 @@ def section_repro():
 (each step resumes from saved runs); <code>python run_all.py 6 7</code> rebuilds every table and figure from saved results;
 <code>python report/build_m2_report.py</code> rebuilds this report.</li>
 <li>Every run saves its settings, per-epoch curves, timings and peak GPU memory to <code>results/logs/&lt;run&gt;.json</code>.</li>
-<li><code>notebooks/demo.ipynb</code> reproduces Table 2.2 from the saved U-Net checkpoint in a few minutes.</li>
+<li><code>notebooks/demo.ipynb</code> reproduces Table 2.2 in a few minutes, also from a fresh clone: the chosen U-Net checkpoint is in the repository (<code>checkpoints/unet_t2.pt</code>) and the notebook downloads the data and builds the cache if they are missing.</li>
 <li><code>python -m pytest -q tests</code>: unit tests of the metrics, masks and boxes from trimaps, AP, pet IoU, the learning-rate schedule,
 the augmentation and the three networks.</li>
 </ul>"""

@@ -95,19 +95,16 @@ def accuracy_vs_cost(t21):
     rows = []
     m1 = pd.read_csv(config.M1_DIR / "table_1_2_feature_sets.csv")
     cost = pd.read_csv(config.M1_DIR / "table_1_5_cost.csv")
-    ext = {"Colour": "colour", "LBP": "lbp", "GLCM": "glcm", "HOG": "hog", "Pooled HOG": "pooled_hog"}
+    ext = {"Colour": "colour", "LBP": "lbp", "GLCM": "glcm", "HOG": "hog", "Pooled HOG": "hog_pooled"}
     ms = {r["item"]: r["extraction_ms_per_image"] for _, r in cost.iterrows() if pd.notna(r["extraction_ms_per_image"])}
     swin = json.loads((config.M1_DIR / "backbone.json").read_text())["gpu_ms_per_image"]
-    hand = sum(v for k, v in ms.items() if k in ("preprocessing", "colour", "lbp", "glcm", "hog"))
+    hand = ms["total (preprocess + all families)"]                  # all 702 handcrafted columns, preprocessing included
+    bovw = ms["SIFT keypoints + descriptors"] + ms["word assignment + histogram"]
     for r in m1.itertuples():
-        if r.feature_set == "Backbone (Swin-T)":
-            e = swin
-        elif r.feature_set == "All handcrafted":
-            e = hand
-        elif r.feature_set in ext:
-            e = ms.get(ext[r.feature_set], np.nan) + ms.get("preprocessing", 0)
-        else:
-            e = np.nan                                     # BoVW / ALL: summed in the M1 report, not one CSV row
+        e = {"Backbone (Swin-T)": swin, "All handcrafted": hand, "BoVW (SIFT)": bovw,
+             "ALL": hand + swin + bovw}.get(r.feature_set)            # ALL = the three methods side by side
+        if e is None:
+            e = ms[ext[r.feature_set]] + ms["preprocessing"]
         rows.append(dict(milestone="M1", config=f"K-NN on {r.feature_set}", val_acc=r.knn_val_acc,
                          test_acc=r.knn_test_acc, inference_ms_per_image=e + r.knn_predict_ms_per_image,
                          train_seconds=np.nan))

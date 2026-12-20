@@ -134,20 +134,22 @@ def fig_search_hparams():
 def fig_confusion():
     t21 = pd.read_csv(T / "table_2_1_classifiers.csv")
     ft = t21[t21.run != "m1-final"]
-    best = ft.loc[ft.val_acc.idxmax()]
-    mats = [(f"{best.model} ({best.run}), TEST acc {best.test_acc:.1%}", np.load(config.PREDS_DIR / f"{best.run}_test_confusion.npy")),
-            ("M1: frozen Swin-Tiny + K-NN, TEST acc {:.1%}".format(t21[t21.run == "m1-final"].test_acc.iloc[0]),
-             np.load(config.M1_DIR / "backbone_knn_test_confusion.npy"))]
+    mats = [(f"{r.model} ({r.run}), TEST acc {r.test_acc:.1%}", np.load(config.PREDS_DIR / f"{r.run}_test_confusion.npy"))
+            for r in ft.itertuples()]                         # the three networks of step 1, then the tuned winner
+    mats.append(("M1: frozen Swin-Tiny + K-NN, TEST acc {:.1%}".format(t21[t21.run == "m1-final"].test_acc.iloc[0]),
+                 np.load(config.M1_DIR / "backbone_knn_test_confusion.npy")))
     names = class_names()
-    fig, ax = plt.subplots(1, 2, figsize=(15, 7.4))
-    for a, (title, m) in zip(ax, mats):
+    fig, ax = plt.subplots(2, 3, figsize=(16, 11.5))
+    for a, (title, m) in zip(ax.flat, mats):
         rate = m / m.sum(1, keepdims=True)
         im = a.imshow(rate, cmap="Blues", vmin=0, vmax=1)
         a.set_title(title, fontsize=9)
         a.set_xticks(range(37)); a.set_yticks(range(37))
-        a.set_xticklabels(names, rotation=90, fontsize=5); a.set_yticklabels(names, fontsize=5)
-        a.set_xlabel("predicted breed"); a.set_ylabel("true breed")
+        a.set_xticklabels(names, rotation=90, fontsize=4); a.set_yticklabels(names, fontsize=4)
+        a.set_xlabel("predicted breed", fontsize=8); a.set_ylabel("true breed", fontsize=8)
         a.grid(False)
+    for a in ax.flat[len(mats):]:
+        a.axis("off")
     fig.colorbar(im, ax=ax, shrink=0.6, label="share of the true breed's TEST images")
     save(fig, "fig_confusion")
 
