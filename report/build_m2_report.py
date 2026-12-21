@@ -132,12 +132,16 @@ def section_data(d):
     budget["minutes"] = budget["training seconds"] / 60
     total_h = budget["training seconds"].sum() / 3600
     return f"""
-<h2>2. Data, splits and protocol</h2>
+<h2>2. Data and splits</h2>
 <p><b>Data.</b> Oxford-IIIT Pet: 7,349 photos of 37 breeds, each with a breed label and a trimap
 (1 = pet, 2 = background, 3 = border). We use <b>exactly Milestone 1's split</b> (the same index files in <code>splits/</code>):
 the official test list is TEST; the official trainval list is split into TRAIN and VAL, stratified by breed, with image
 numbers grouped in blocks of 30 so near-duplicate photos of one animal do not straddle TRAIN and VAL.</p>
 {table(sizes, rename={'per_breed': 'images per breed (min–max)'})}
+<p><b>How the index files are used.</b> <code>splits/train.csv</code>, <code>val.csv</code> and <code>test.csv</code> (columns
+<code>image</code>, <code>class_id</code>, <code>breed</code>, <code>species</code>, <code>cache_index</code>) are copied unchanged from
+Milestone 1 and are the only place any step takes its images from (<code>src/common.py: load_splits</code>). <code>cache_index</code> is the
+row of each photo in the cached image and trimap arrays, so every classifier and segmenter sees exactly the same photos in the same split.</p>
 <p><b>Inputs.</b> Classification uses 224 × 224 photos (the pretraining size). Segmentation uses 256 × 256 photos (area interpolation)
 and 256 × 256 trimaps resized with <b>nearest-neighbour</b> so every pixel keeps a valid class. All resized arrays are cached once
 (<code>step0_cache.py</code>).</p>
@@ -145,23 +149,24 @@ and 256 × 256 trimaps resized with <b>nearest-neighbour</b> so every pixel keep
 <code>keeshond_7</code>, <code>saint_bernard_108</code>). They have no pet to segment or box, so they are left out of every
 segmentation training and evaluation: 6 TRAIN, 1 VAL and 7 TEST images, leaving 2,930 / 743 / 3,662. Classification uses all images
 (their breed labels are correct).</p>
+<h2>3. Protocol</h2>
 <p><b>What was fitted on which split.</b> TRAIN only trains weights; every choice is made on VAL; TEST is used once.</p>
 {table(fitted)}
 <p><b>Seeds and hardware.</b> Seed 42 for Python, NumPy, PyTorch, batch order and augmentation. {hw['gpu']} ({hw['gpu_memory_gb']:.0f} GB),
 {hw['cpu']}, {hw['ram_gb']} GB RAM, PyTorch {hw['torch']}. GPU arithmetic is not bit-exact between runs, so a rerun can differ in the
 last digits.</p>
 <p><b>Time budget.</b> Total training time of all runs: {total_h:.1f} GPU hours.</p>
-{table(budget, digits={'training seconds': 0, 'minutes': 1})}"""
+{table(budget, digits={'training seconds': 0, 'minutes': 1})}
+<p><b>Reproducing the results.</b></p>{section_repro()}"""
 
 
 # ============================================================== methods
 def section_methods(d):
     proto = config.CLS_PROTOCOL
-    ch = d["search_choice"]["chosen"]
-    dg = diagrams.classifiers()
     return f"""
-<h2 class="page-break">3. Methods</h2>
-<h3>3.1 Classification: one protocol for three networks</h3>
+<h2 class="page-break">4. Methods</h2>
+<p>The block diagrams, sizes and frozen / fine-tuned / new parts of every network are in Section 5.</p>
+<h3>4.1 Classification: one protocol for three networks</h3>
 <p>Each network starts from ImageNet-1k weights; its 1000-class layer is replaced by a new linear layer with 37 outputs
 (after an optional dropout). The stem and the first stage are <b>frozen</b>: they detect edges, colours and textures that are
 useful for any photo, freezing them saves memory and reduces over-fitting on 2,936 TRAIN photos. Frozen BatchNorm layers stay in
@@ -177,27 +182,22 @@ limit 8). The training and evaluation loops are our own (<code>src/classify.py</
 represent three design families: a classic residual CNN (ResNet-50), a hierarchical vision transformer with windowed
 self-attention (Swin-Tiny, also Milestone 1's frozen backbone, so the gain from fine-tuning is directly visible) and a CNN
 modernised with transformer design choices (ConvNeXt-Tiny).</p>
-{dg['resnet50']}{dg['swin_tiny']}{dg['convnext_tiny']}{diagrams.LEGEND}
-<div class="caption"><b>Figure 1.</b> Classifier block diagrams with output sizes and parameters per block, as trained in step 1
-(stem + stage 1 frozen). The tuned model of step 2 freezes {ch['frozen_stages']} stage(s) instead.</div>
 
-<h3>3.2 Random search on the step-1 winner</h3>
+<h3>4.2 Random search on the step-1 winner</h3>
 <p>Seven hyperparameters are drawn independently for each of 20 trials (limit 30): learning rate log-uniform 1e-5–1e-3, weight decay
 log-uniform 1e-3–0.3, label smoothing 0–0.2, head dropout 0–0.5, augmentation strength 0.25–1.5, frozen stages 0–3, batch size
 16/32/48; the rest of the protocol is unchanged. Random search tests a new value of every hyperparameter in every trial, so the few
 that matter are explored at 20 values instead of the 2–3 a grid of the same cost allows. Scale-like settings are drawn on a log
 scale because their effect depends on the order of magnitude. The trial with the best VAL accuracy is evaluated on TEST once.</p>
 
-<h3>3.3 Semantic segmentation: U-Net</h3>
+<h3>4.3 Semantic segmentation: U-Net</h3>
 <p>Three classes per pixel: pet, background, border (trimap values minus 1). U-Net with a ResNet-34 encoder pretrained on ImageNet
 (<code>segmentation_models_pytorch</code>); the decoder upsamples back to 256 × 256 and concatenates the encoder map of the same size at
 each step (skip connections), so fine outline detail lost in the 8 × 8 bottleneck is restored. Loss: pixel-wise cross-entropy.
 AdamW, cosine schedule, batch 16, at most 20 epochs, early stopping on VAL mean IoU (patience 5), learning rates 1e-4, 3e-4, 1e-3.
 Augmentation: the <b>same</b> random crop and flip for the photo (bilinear) and its mask (nearest-neighbour), brightness on the photo only.</p>
-{diagrams.unet()}
-<div class="caption"><b>Figure 2.</b> U-Net block diagram. Every layer is trained; the encoder starts from ImageNet weights.</div>
 
-<h3>3.4 Instance segmentation: Mask R-CNN</h3>
+<h3>4.4 Instance segmentation: Mask R-CNN</h3>
 <p>torchvision's Mask R-CNN (ResNet-50 + FPN, v2) pretrained on COCO, whose 80 classes include cat and dog. The box predictor and the
 mask predictor are replaced by new ones for two classes (0 = background, 1 = pet). Targets come from the trimap with one rule:
 <b>instance mask = pet + border pixels</b> (the border is the animal's outline) and the box is the tightest box around that mask; each
@@ -205,14 +205,52 @@ photo holds one pet. The same 256 × 256 photos as the U-Net are used, with the 
 multi-task loss is used (RPN objectness and box, classification, box regression, mask); the loop is ours. SGD with momentum 0.9,
 cosine schedule, batch 4, horizontal flips, at most 8 epochs with early stopping on VAL mask AP@[.5:.95], learning rates 0.005 and
 0.02. torchvision keeps the stem and first ResNet stage frozen by default. Box and mask AP are computed with pycocotools.</p>
-{diagrams.maskrcnn()}
-<div class="caption"><b>Figure 3.</b> Mask R-CNN block diagram (orange: the two new predictors).</div>
 
-<h3>3.5 Comparing the two segmenters</h3>
+<h3>4.5 Comparing the two segmenters</h3>
 <p>Fixed before looking at TEST: ground-truth pet = trimap pet pixels; <b>border pixels are ignored</b> (left out of intersection and
 union) because they are uncertain and the two models treat them differently; the U-Net's pet = pixels predicted pet or border (matching
 Mask R-CNN's training rule); Mask R-CNN's pet = union of the masks (probability ≥ 0.5) of detections scoring ≥ 0.5 (empty if none).
 We report the mean per-image IoU over the 3,662 TEST images with a real mask, the pooled IoU, and how many images each model wins.</p>"""
+
+
+# ============================================================== network architectures
+def section_architectures(d):
+    t21 = d["table_2_1_classifiers"].set_index("run")
+    ch = d["search_choice"]["chosen"]
+    un, mr = d["logs"]["unet_t2"], d["logs"]["maskrcnn_t1"]
+    m = lambda run: f"{t21.loc[run, 'params_m']:.1f} / {t21.loc[run, 'trainable_params_m']:.1f}"
+    nets = pd.DataFrame([
+        ("Swin-Tiny, frozen (Milestone 1 backbone, the K-NN baseline in Table 2.1)", "3 × 224 × 224", "768-number feature vector", m("m1-final"),
+         "ImageNet-1k (timm)", "everything", "nothing", "none: K-NN on the features"),
+        ("ResNet-50 (step 1)", "3 × 224 × 224", "37 breed probabilities", m("resnet50_t1"),
+         "ImageNet-1k (torchvision V2)", "stem + stage 1", "stages 2–4", "dropout + linear 2048 → 37"),
+        ("Swin-Tiny (step 1)", "3 × 224 × 224", "37 breed probabilities", m("swin_tiny_t1"),
+         "ImageNet-1k (timm)", "patch embedding + stage 1", "stages 2–4, final norm", "dropout + linear 768 → 37"),
+        ("ConvNeXt-Tiny (step 1)", "3 × 224 × 224", "37 breed probabilities", m("convnext_tiny_t2"),
+         "ImageNet-1k (timm)", "stem + stage 1", "stages 2–4, head norm", "dropout + linear 768 → 37"),
+        ("ResNet-50 tuned (step 2, final model)", "3 × 224 × 224", "37 breed probabilities", m("search_t16"),
+         "ImageNet-1k (torchvision V2)", f"stem + stages 1–{ch['frozen_stages']}", f"stages {ch['frozen_stages'] + 1}–4",
+         f"dropout {ch['dropout']:.2f} + linear 2048 → 37"),
+        ("U-Net, ResNet-34 encoder", "3 × 256 × 256", "3 class scores per pixel (256 × 256)", f"{un['params'] / 1e6:.1f} / {un['params'] / 1e6:.1f}",
+         "encoder: ImageNet-1k", "nothing", "encoder", "decoder + 3-class segmentation head"),
+        ("Mask R-CNN, ResNet-50 FPN v2", "3 × 256 × 256", "boxes, scores, 28 × 28 masks per detection", f"{mr['params'] / 1e6:.1f} / {mr['trainable_params'] / 1e6:.1f}",
+         "COCO (torchvision)", "stem + stage 1 (torchvision default)", "stages 2–4, FPN, RPN, box and mask heads", "box predictor + mask predictor for 2 classes (background, pet)")],
+        columns=["network", "input", "output", "params / trainable (M)", "pretrained on", "frozen", "fine-tuned", "new (head attached)"])
+    dg = diagrams.classifiers()
+    return f"""
+<h2 class="page-break">5. Network architectures</h2>
+<p>Every network used in Milestone 2, with what is pretrained, frozen, fine-tuned and new. The block diagrams below give each block's
+output size and number of parameters.</p>
+{table(nets)}
+<div class="caption"><b>Network summary.</b> Networks used in Milestone 2. Trainable = parameters updated during training (frozen ones are excluded).</div>
+{dg['resnet50']}{dg['swin_tiny']}{dg['convnext_tiny']}{diagrams.LEGEND}
+<div class="caption"><b>Figure 1.</b> Classifier block diagrams with output sizes and parameters per block, as trained in step 1
+(stem + stage 1 frozen). The tuned model of step 2 freezes {ch['frozen_stages']} stage(s) instead. Milestone 1's frozen backbone is the
+Swin-Tiny diagram with every block frozen and no head: the pooled 768 numbers after “norm + avg pool” are its feature vector.</div>
+{diagrams.unet()}
+<div class="caption"><b>Figure 2.</b> U-Net block diagram. Every layer is trained; the encoder starts from ImageNet weights.</div>
+{diagrams.maskrcnn()}
+<div class="caption"><b>Figure 3.</b> Mask R-CNN block diagram (orange: the two new predictors).</div>"""
 
 
 # ============================================================== results
@@ -226,7 +264,7 @@ def section_classifiers(d):
     trials = d["classifier_trials"]
     worst = trials.loc[trials.best_val_acc.idxmin()]
     n_early = int((trials.epochs_run < config.CLS_PROTOCOL["epochs"]).sum())
-    show = t21[["model", "note", "val_acc", "test_acc", "test_macro_f1", "params_m", "trainable_params_m", "size_mb",
+    show = t21[["model", "note", "lr", "val_acc", "test_acc", "test_macro_f1", "params_m", "trainable_params_m", "size_mb",
                 "train_seconds", "inference_ms_per_image"]]
     names = class_names()
     cm_new = np.load(P / f"{best.run}_test_confusion.npy")
@@ -239,13 +277,13 @@ def section_classifiers(d):
     i, j = np.unravel_index(off_new.argmax(), off_new.shape)
     errs = ", ".join(f"{r.model} {int(np.load(P / f'{r.run}_test_confusion.npy').sum() - np.trace(np.load(P / f'{r.run}_test_confusion.npy')))}" for r in step1.itertuples())
     return f"""
-<h2 class="page-break">4. Results: classification</h2>
-<h3>Table 2.1: classifiers on TEST with their cost</h3>
-{table(show, pct_cols=('val_acc', 'test_acc'), digits={'params_m': 1, 'trainable_params_m': 1, 'size_mb': 0, 'train_seconds': 0, 'inference_ms_per_image': 2, 'test_macro_f1': 3},
-       rename={'val_acc': 'VAL acc', 'test_acc': 'TEST acc', 'test_macro_f1': 'TEST macro-F1', 'params_m': 'params (M)',
+<h2 class="page-break">6. Results</h2>
+<h3>6.1 Classification. Table 2.1: classifiers on TEST with their cost</h3>
+{table(show, pct_cols=('val_acc', 'test_acc'), digits={'lr': 5, 'params_m': 1, 'trainable_params_m': 1, 'size_mb': 0, 'train_seconds': 0, 'inference_ms_per_image': 2, 'test_macro_f1': 3},
+       rename={'lr': 'chosen lr', 'val_acc': 'VAL acc', 'test_acc': 'TEST acc', 'test_macro_f1': 'TEST macro-F1', 'params_m': 'params (M)',
                'trainable_params_m': 'trainable (M)', 'size_mb': 'size (MB)', 'train_seconds': 'train (s)', 'inference_ms_per_image': 'inference (ms/img)'},
        highlight=lambda r: r.model == best.model and 'best of 4' in r.note)}
-<div class="caption"><b>Table 2.1.</b> Each fine-tuned network's best learning rate on VAL (step 1), the tuned winner (step 2) and the
+<div class="caption"><b>Table 2.1.</b> Each fine-tuned network's best learning rate on VAL (step 1, “chosen lr”), the tuned winner (step 2) and the
 best Milestone 1 pipeline. Training time = sum of the epochs actually run (Milestone 1: extracting the TRAIN features, nothing is learned).
 Inference = GPU, batch 32, after warm-up, per image. Size = float32 weights. One TEST image = 0.03 points; the 95 % interval of a TEST
 accuracy near 93 % is about ±0.8 points.</div>
@@ -283,21 +321,20 @@ def section_search(d):
     fin = d["search_final"].iloc[0]
     ch = d["search_choice"]["chosen"]
     show = t24[["trial", "lr", "weight_decay", "label_smoothing", "dropout", "aug_strength", "frozen_stages", "batch_size",
-                "best_val_acc", "best_epoch", "train_seconds", "chosen", "test_acc"]]
+                "best_val_acc", "best_epoch", "train_seconds", "chosen", "test_acc", "test_macro_f1"]]
     good = t24[t24.best_val_acc >= t24.best_val_acc.quantile(0.75)]
     bad = t24[t24.best_val_acc <= t24.best_val_acc.quantile(0.25)]
     corr = {c: np.corrcoef(np.log10(t24[c]) if c in ("lr", "weight_decay") else t24[c], t24.best_val_acc)[0, 1]
             for c in ("lr", "weight_decay", "label_smoothing", "dropout", "aug_strength", "frozen_stages", "batch_size")}
     top = sorted(corr, key=lambda c: -abs(corr[c]))[:2]
     return f"""
-<h2>5. Results: hyperparameter search, segmentation, comparison, cost</h2>
-<h3>Table 2.4: random search on {fin.model}</h3>
-{table(show, pct_cols=('best_val_acc', 'test_acc'), digits={'lr': 6, 'weight_decay': 4, 'label_smoothing': 3, 'dropout': 3, 'aug_strength': 2, 'train_seconds': 0},
+<h3>6.2 Hyperparameter tuning. Table 2.4: random search on {fin.model}</h3>
+{table(show, pct_cols=('best_val_acc', 'test_acc'), digits={'test_macro_f1': 3, 'lr': 6, 'weight_decay': 4, 'label_smoothing': 3, 'dropout': 3, 'aug_strength': 2, 'train_seconds': 0},
        rename={'best_val_acc': 'VAL acc', 'best_epoch': 'best epoch', 'train_seconds': 'train (s)', 'test_acc': 'TEST acc',
                'label_smoothing': 'label smooth.', 'aug_strength': 'aug.', 'frozen_stages': 'frozen', 'batch_size': 'batch',
-               'weight_decay': 'w. decay'},
+               'weight_decay': 'w. decay', 'test_macro_f1': 'TEST macro-F1'},
        highlight=lambda r: bool(r.chosen))}
-<div class="caption"><b>Table 2.4.</b> All 20 trials, chosen on VAL accuracy (highlighted); TEST is evaluated only for the chosen trial.
+<div class="caption"><b>Table 2.4.</b> All 20 trials, chosen on VAL accuracy (highlighted); TEST accuracy and macro-F1 are evaluated only for the chosen trial, once.
 Step-1 baseline: {fin.baseline_run}, VAL {pct(fin.baseline_val_acc)}.</div>
 <p><b>Interpretation.</b> VAL accuracy spans {pct(t24.best_val_acc.min())}–{pct(t24.best_val_acc.max())}. The chosen trial
 (lr {ch['lr']:.2g}, weight decay {ch['weight_decay']:.2g}, {ch['frozen_stages']} frozen stage(s), batch {ch['batch_size']}) reaches
@@ -329,7 +366,7 @@ def section_segmentation(d):
     per = d["per_image"]
     empty = int((np.load(P / "instance_test_masks.npy").reshape(len(per), -1).sum(1) == 0).sum())
     return f"""
-<h3>Table 2.2: semantic segmentation (U-Net)</h3>
+<h3>6.3 Semantic segmentation. Table 2.2: semantic segmentation (U-Net)</h3>
 {table(t22, digits={'lr': 4, 'train_seconds': 0, 'params_m': 1, 'size_mb': 0, 'inference_ms_per_image': 2},
        rename={'miou': 'mean IoU', 'iou_pet': 'IoU pet', 'iou_background': 'IoU bg', 'iou_border': 'IoU border', 'pixel_acc': 'pixel acc',
                'train_seconds': 'train (s)', 'inference_ms_per_image': 'ms/img', 'params_m': 'params (M)', 'size_mb': 'MB', 'best_epoch': 'best ep.'})}
@@ -339,7 +376,7 @@ Background ({test.iou_background:.3f}) and pet ({test.iou_pet:.3f}) are segmente
 it is a band a few pixels wide whose position is uncertain by definition, a 1-pixel shift of the predicted outline turns many border pixels
 into errors, and it holds few pixels so the averaged loss pays it little attention. Pixel accuracy ({pct(test.pixel_acc)}) is far higher
 than mean IoU because it is dominated by the large, easy background, which is why mean IoU is the main metric.</p>
-<h3>Table 2.3: instance segmentation (Mask R-CNN)</h3>
+<h3>6.4 Instance segmentation. Table 2.3: instance segmentation (Mask R-CNN)</h3>
 {table(t23, digits={'lr': 3, 'train_seconds': 0, 'params_m': 1, 'size_mb': 0, 'inference_ms_per_image': 2},
        rename={'box_ap': 'box AP', 'box_ap50': 'box AP50', 'mask_ap': 'mask AP', 'mask_ap50': 'mask AP50', 'train_seconds': 'train (s)',
                'inference_ms_per_image': 'ms/img', 'params_m': 'params (M)', 'size_mb': 'MB', 'best_epoch': 'best ep.'})}
@@ -355,10 +392,10 @@ few pixels of a large mask. VAL and TEST agree (mask AP {iv.mask_ap:.3f} vs {it.
 above 0.75 after one epoch, Mask R-CNN mask AP about 0.79). The U-Net never triggered early stopping: VAL mean IoU still crept up by
 about 0.001 per epoch at the end of the 20-epoch budget, so a longer run might add a little. The largest U-Net learning rate (1e-3) stays
 2 points lower throughout. Mask R-CNN's VAL mask AP flattens after about 5 epochs.</p>
-<h3>Pet IoU: U-Net vs Mask R-CNN on the same TEST images</h3>
+<h3>6.5 Pet IoU: U-Net vs Mask R-CNN on the same TEST images</h3>
 {table(pi, digits={'mean_iou': 3, 'median_iou': 3, 'pooled_iou': 3},
        rename={'mean_iou': 'mean IoU', 'median_iou': 'median IoU', 'pooled_iou': 'pooled IoU', 'images_iou_below_0_5': 'images IoU < 0.5'})}
-<div class="caption"><b>Table 5.</b> Pet-class IoU per image, border pixels ignored (rule in Section 3.5), the 3,662 TEST images with a real mask.</div>
+<div class="caption"><b>Table 6.5.</b> Pet-class IoU per image, border pixels ignored (rule in Section 4.5), the 3,662 TEST images with a real mask.</div>
 <p><b>Interpretation.</b> Mean pet IoU is {u.mean_iou:.3f} for the U-Net and {m.mean_iou:.3f} for Mask R-CNN
 (pooled {u.pooled_iou:.3f} vs {m.pooled_iou:.3f}). The U-Net predicts every pixel at full resolution with skip connections, so it follows
 fur outlines more closely; Mask R-CNN's 28 × 28 mask per box is smoother, but everything it predicts lies inside a detected box, so it
@@ -380,7 +417,7 @@ def section_cost(d):
     m1 = a[a.milestone == "M1"]
     m2 = a[a.milestone != "M1"]
     return f"""
-<h3>Accuracy vs cost, both milestones</h3>
+<h3>6.6 Accuracy vs cost, both milestones</h3>
 {figure(F + 'fig_accuracy_vs_cost.png', '<b>Figure 11.</b> VAL accuracy against inference time per image (left) and training time (right), every configuration of both milestones.')}
 <p><b>Interpretation.</b> Milestone 1's handcrafted features are cheap but weak (best VAL {pct(m1[m1.config.str.contains('|'.join(HAND))].val_acc.max())});
 the frozen Swin features lift K-NN to {pct(m1.val_acc.max())} at about 3 ms per image; adding the handcrafted and BoVW columns to them (ALL) costs about
@@ -392,13 +429,28 @@ would pick the cheapest network within the noise of the best: ResNet-50, the fas
 
 
 def section_discussion(d):
-    return """
-<h2>6. Discussion</h2>
+    t21 = d["table_2_1_classifiers"]
+    m1 = t21[t21.run == "m1-final"].iloc[0]
+    step1 = t21[t21.note.str.contains("best of 4")]
+    t22 = d["table_2_2_semantic"].set_index("stage").loc["chosen (TEST)"]
+    t23 = d["table_2_3_instance"].set_index("stage").loc["chosen (TEST)"]
+    hours = sum(v["train_seconds"] for v in d["logs"].values()) / 3600
+    return f"""
+<h2>7. Discussion</h2>
 <p><b>What worked.</b> Pretraining is the biggest factor everywhere: fine-tuned classifiers beat Milestone 1's frozen features, and both
 segmenters reach most of their final quality in the first epochs. Keeping the data on the GPU with GPU augmentation made each classifier
 epoch take 8–15 s on a laptop GPU, which made 32 classifier runs plus the segmentation runs affordable.</p>
-<p><b>What did not matter much.</b> The architecture family (all three classifiers within about the noise) and, beyond the learning rate,
-most hyperparameters of the search.</p>
+<p><b>What did not matter much, and why.</b> The architecture family: the three classifiers have the same size and the same ImageNet
+pretraining, and with 744 VAL images a difference under about 1–2 points cannot be told apart from noise. Beyond the learning rate, most
+hyperparameters of the search: step 1's protocol already used sensible values for them, so the search could only move the score by a few
+VAL images.</p>
+<p><b>Accuracy versus cost.</b> Milestone 2 moves the cost from prediction to training. Milestone 1 trained nothing but needed
+{m1.inference_ms_per_image:.1f} ms per photo (Swin features plus a search over all TRAIN features); the fine-tuned networks cost 1–3 GPU
+minutes of training each ({hours:.1f} GPU hours for every run of this milestone) and answer in
+{step1.inference_ms_per_image.min():.1f}–{step1.inference_ms_per_image.max():.1f} ms with about 3 points more accuracy. Paying more did
+not buy accuracy: the slower Swin-Tiny is not more accurate than ResNet-50, the 20 search trials did not improve TEST, and Mask R-CNN
+({t23.inference_ms_per_image:.0f} ms per image) draws a slightly worse pet than the U-Net ({t22.inference_ms_per_image:.1f} ms).
+The cheapest good choices are ResNet-50 for breeds and the U-Net for the pet mask.</p>
 <p><b>Limitations.</b> One seed per configuration (no error bars over seeds); differences under about 1 point on TEST or 2 points on VAL
 are within noise. Only the learning rate was tuned for the segmentation models. The border class is uncertain by definition, so its IoU
 is a weak target. The pet-IoU comparison depends on the stated rule (border ignored, 0.5 thresholds).</p>
@@ -408,7 +460,6 @@ classifies the breed from the segmented pet.</p>"""
 
 def section_repro():
     return """
-<h2>7. Reproducibility</h2>
 <ul>
 <li>Code, tests and this report: the repository above, tag <code>m2-final</code>. <code>python run_all.py</code> runs steps 0–7 in order
 (each step resumes from saved runs); <code>python run_all.py 6 7</code> rebuilds every table and figure from saved results;
@@ -427,14 +478,16 @@ def section_contributions():
 <table><tr><th>#</th><th>Name</th><th>Student ID</th><th>Part of Milestone 2</th></tr>{rows}</table>
 <p class="small">Each member also wrote the report sections and interpretive paragraphs of their part; the summary and discussion were written together.</p>
 <h2>Appendix: augmentation</h2>
-{figure(F + 'fig_aug_examples.png', '<b>Figure A1.</b> TRAIN photos and two random augmentations of each (crop, flip, colour jitter).')}"""
+{figure(F + 'fig_aug_examples.png', '<b>Figure A1.</b> TRAIN photos and two random augmentations of each (crop, flip, colour jitter).')}
+<p><b>Interpretation.</b> Each augmented copy still clearly shows the same breed, but the crop, the side the animal faces and the colours
+change every time, so the network cannot memorise exact pixels of the 2,936 TRAIN photos; this is one of the three guards against
+over-fitting seen in Figure 4.</p>"""
 
 
 def main():
     d = load()
-    body = "".join([header(d), summary(d), section_data(d), section_methods(d), section_classifiers(d),
-                    section_search(d), section_segmentation(d), section_cost(d), section_discussion(d),
-                    section_repro(), section_contributions()])
+    body = "".join([header(d), summary(d), section_data(d), section_methods(d), section_architectures(d), section_classifiers(d),
+                    section_search(d), section_segmentation(d), section_cost(d), section_discussion(d), section_contributions()])
     page = f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>Milestone 2 report</title><style>{CSS}</style></head><body>{body}</body></html>"
     out = Path(__file__).resolve().parent
     (out / "m2_report.html").write_text(page, encoding="utf-8")
